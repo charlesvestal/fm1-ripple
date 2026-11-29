@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIPPLE: Ripple</title>
+<meta name="description" content="Ripple for RIPPLE, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">RIPPLE</a>
+<h1>Ripple</h1>
+<p>Ripple turns the M-VAVE FM-1 into an instrument you can reprogram without reflashing. It runs droplets. A droplet is a small program in Lua, and each one is a different instrument, from a drum machine to a generative ambient piece. Droplets make their sounds with currents, which are written in Faust, Pd or C. Any droplet can load any currents and chain them as it likes, so the same voices, drums and effects turn up in many instruments, and a new instrument can take just a few lines of Lua. Fifteen droplets and twenty-five currents are built in, and you can add your own. In disk mode, the FM-1 shows up on your computer as a USB drive, and you copy your files onto it.</p>
+<p>The idea comes from monome's norns, which runs small scripts over compiled sound engines.</p>
+<div class="figs"><figure class="shot"><img src="img/list.png" alt="The list of droplets: arp at the top, then awake, beat, bells, chords, drone, euclid, life and loop" loading="lazy"><figcaption>The droplets</figcaption></figure></div>
+<hr>
+<nav class="contents" aria-label="Contents"><h2 id="contents">Contents</h2>
+<ol><li><a href="#s1">Install</a></li><li><a href="#s2">The list</a></li><li><a href="#s3">The built-in droplets</a></li><li><a href="#s4">Disk mode</a></li><li><a href="#s5">Saving</a></li><li><a href="#s6">When a droplet stops</a></li><li><a href="#s7">Writing your own</a></li><li><a href="#s8">Limits</a></li></ol>
+</nav>
+<hr>
+<h2 id="s1"><span class="num">1</span>Install</h2>
+<p>Connect the FM-1 to your computer by USB, open the installer in Chrome or Edge, and press Install. The first time, the browser asks to allow MIDI. Allow it. Don't unplug the cable while the installer writes.</p>
+<p>Or from a terminal: <code>python3 tools/fm1_install.py ripple-VERSION.fwsc</code>.</p>
+<p>To put M-VAVE's own firmware back, use the last section of the installer.</p>
+<hr>
+<h2 id="s2"><span class="num">2</span>The list</h2>
+<p>Ripple starts on the list of droplets. Built-in droplets have an outlined mark, and droplets on your disk have a filled one. If a droplet on your disk has the same name as a built-in one, Ripple plays yours instead.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: The list (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>SELECT, OCT− · OCT+</td><td>Move through the list.</td></tr><tr><td>PLAY or SEL</td><td>Start the droplet.</td></tr><tr><td>Hold HOME for a second</td><td>Leave the droplet and come back to the list, from anywhere.</td></tr></tbody></table></div>
+<p>The last two entries in the list aren't droplets. Choose <strong>Disk mode</strong> to open the disk on a computer. Choose <strong>Empty the disk</strong> to erase everything on it. Press PLAY, then PLAY again to confirm. The folders stay, and so do the built-in droplets, because they aren't on the disk.</p>
+<p>The list opens on the droplet you started last.</p>
+<hr>
+<h2 id="s3"><span class="num">3</span>The built-in droplets</h2>
+<p>While a droplet runs, the keys, knobs and buttons all belong to it. Only holding HOME for a second leaves it. MASTER is always the volume.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: The built-in droplets (Droplet, What it is)"><table><thead><tr><th>Droplet</th><th>What it is</th></tr></thead><tbody><tr><td>arp</td><td>Hold keys, and they play one after another.</td></tr><tr><td>awake</td><td>A melody that wanders a scale on its own.</td></tr><tr><td>beat</td><td>A 16-step drum machine on the white keys.</td></tr><tr><td>bells</td><td>FM bells on loops of different lengths that drift in and out of step.</td></tr><tr><td>chords</td><td>A chord on every white key.</td></tr><tr><td>drone</td><td>Three slow FM voices that change color by themselves.</td></tr><tr><td>euclid</td><td>Three drum tracks that spread their hits as evenly as they can.</td></tr><tr><td>life</td><td>Conway's Game of Life, playing a note for each cell born.</td></tr><tr><td>loop</td><td>Play a phrase, and it repeats while you play over it.</td></tr><tr><td>midi</td><td>Use the FM-1 as a USB MIDI controller. It makes no sound of its own.</td></tr><tr><td>monk</td><td>A singing voice. Lean on a key to open the vowel.</td></tr><tr><td>poly</td><td>A six-voice synth through a delay.</td></tr><tr><td>rack</td><td>Build your own instrument from MIDI effects, a voice and two effects.</td></tr><tr><td>rain</td><td>Plucked notes that fall on a scale into a reverb.</td></tr><tr><td>sophie</td><td>Sixteen pads of metallic FM percussion with a 16-step pattern.</td></tr></tbody></table></div>
+<h3 id="arp">arp</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: arp (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Hold them, and they play in turn.</td></tr><tr><td>ARP</td><td>Keeps the notes playing after you let go. The next keys you press replace them. Press ARP again to stop.</td></tr><tr><td>PRESET</td><td>Picks the order: up, down, up and down, random, or as played.</td></tr><tr><td>ALGORITHM</td><td>Switches the sound between saws and FM.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the rate (eighths to thirty-seconds), how many octaves it climbs (1 to 3), how long each note lasts, and the brightness.</td></tr></tbody></table></div>
+<h3 id="awake">awake</h3>
+<div class="figs"><figure class="shot"><img src="img/awake.png" alt="awake: dots wandering up and down, the step marker under them, wander 2 rest 20%" loading="lazy"><figcaption>awake</figcaption></figure></div>
+<p>Every sixteenth note, awake moves a few steps up or down the scale and plays the note it lands on, or rests. The scale is C Dorian, over three octaves. The dots on the screen are the last 16 steps.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: awake (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>PLAY</td><td>Stops and starts it.</td></tr><tr><td>Keys</td><td>Play along on the same voice.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the tempo, how far it moves each step (1 to 5), how often it rests, and the filter.</td></tr></tbody></table></div>
+<h3 id="beat">beat</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: beat (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>White keys</td><td>Each one is a step of the 16. Press a key to turn its step on or off.</td></tr><tr><td>ALGORITHM</td><td>Picks the drum: kick, snare or hat.</td></tr><tr><td>PLAY</td><td>Starts and stops the pattern.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the tempo, the drums' tuning, their decay, and the snare's snap.</td></tr></tbody></table></div>
+<h3 id="bells">bells</h3>
+<div class="figs"><figure class="shot"><img src="img/bells.png" alt="bells: four rings, a dot going round each" loading="lazy"><figcaption>bells</figcaption></figure></div>
+<p>Each bell rings once every 13, 17, 23, 29, 31 or 37 sixteenths, so the bells line up only now and then. Now and then a bell moves to a neighboring note of the scale.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: bells (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Ring a bell.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the tempo, how bright the bells are, the reverb's size, and how many bells ring (1 to 6).</td></tr></tbody></table></div>
+<h3 id="chords">chords</h3>
+<div class="figs"><figure class="shot"><img src="img/chords.png" alt="chords: C and G held, their notes as dots" loading="lazy"><figcaption>chords</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: chords (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>White keys</td><td>Each plays the chord of C major that starts on its note. D plays D minor, and G plays G major.</td></tr><tr><td>Black keys</td><td>Play single notes an octave up, over the chords.</td></tr><tr><td>PRESET</td><td>Picks the kind of chord: triads, sevenths, sus, ninths or open fifths.</td></tr><tr><td>ALGORITHM</td><td>Switches the sound between saws and FM.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the brightness, the strum (at 0 the notes play together), close or open voicing, and the echo.</td></tr></tbody></table></div>
+<h3 id="drone">drone</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: drone (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Move the root. The fifth and the octave follow it.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set how fast the color changes, how bright it is, the FM ratio, and the reverb.</td></tr></tbody></table></div>
+<h3 id="euclid">euclid</h3>
+<div class="figs"><figure class="shot"><img src="img/euclid.png" alt="euclid: three rings of dots, the hits larger" loading="lazy"><figcaption>euclid</figcaption></figure></div>
+<p>Each track spreads its hits as evenly as it can over its steps. Four hits in 16 steps give you four on the floor, and 3 in 8 give you a tresillo. When the tracks have different lengths, they drift against each other.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: euclid (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>ALGORITHM</td><td>Picks the track: kick, snare or hat.</td></tr><tr><td>K1 · K2 · K3</td><td>Set the track's steps (1 to 16), its hits, and where it starts.</td></tr><tr><td>K4</td><td>Sets the tempo.</td></tr><tr><td>PLAY</td><td>Starts and stops it.</td></tr><tr><td>Keys</td><td>Play the track's drum.</td></tr></tbody></table></div>
+<h3 id="life">life</h3>
+<div class="figs"><figure class="shot"><img src="img/life.png" alt="life: the grid with a few shapes, the cells just born brighter" loading="lazy"><figcaption>life</figcaption></figure></div>
+<p>A cell is born where it has exactly three neighbors, and it lives on while it has two or three. Each birth can play a note. The cell's column picks the note of the scale, and its row picks the octave. When the grid goes quiet, it seeds itself again.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: life (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Plant seeds in their column.</td></tr><tr><td>PLAY</td><td>Pauses it.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the tempo, how many births can sound at once, how long the strings ring, and the reverb.</td></tr></tbody></table></div>
+<h3 id="loop">loop</h3>
+<div class="figs"><figure class="shot"><img src="img/loop.png" alt="loop: a circle with four notes on it and the hand of the clock" loading="lazy"><figcaption>loop</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: loop (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>REC</td><td>Starts and stops recording. What you record adds to what's already there.</td></tr><tr><td>PLAY</td><td>Starts and stops the loop.</td></tr><tr><td>EDIT</td><td>Clears the loop.</td></tr><tr><td>Keys</td><td>Play notes. While you record, each note lands on the sixteenth that's playing.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the length (1, 2 or 4 bars), the tempo, how long the strings ring, and the reverb.</td></tr></tbody></table></div>
+<h3 id="midi">midi</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: midi (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Send notes over USB, with their velocity.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Send CCs 74, 71, 1 and 7.</td></tr><tr><td>OCT− · OCT+</td><td>Move the keys an octave.</td></tr><tr><td>PRESET</td><td>Picks the MIDI channel.</td></tr></tbody></table></div>
+<p>Any MIDI that comes in shows at the bottom of the screen.</p>
+<h3 id="monk">monk</h3>
+<p>monk plays MonkSynth's singing voice (by Jonathan Taylor) through the delay, the same way MONK-1 does. It sings one note at a time.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: monk (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Sing. The harder you play, the louder it sings. Lean on a key to open the vowel (or bend the note).</td></tr><tr><td>OCT− · OCT+</td><td>Move the keys an octave.</td></tr><tr><td>ALGORITHM</td><td>Picks what leaning does: open the vowel, bend the note, both, or close the vowel and bend.</td></tr><tr><td>EDIT</td><td>Use K1–K4 for the vowel, head size, breath and level.</td></tr><tr><td>LFO</td><td>Use K1–K4 for the vibrato, its rate, the glide and the tuning.</td></tr><tr><td>ENV</td><td>Use K1–K4 for the attack, decay, sustain and release.</td></tr><tr><td>GLO</td><td>Use K1–K4 for the choir (1 to 4 voices), their detune, their spread, and how far leaning reaches.</td></tr><tr><td>FX</td><td>Use K1–K4 for the delay's time, feedback, tone and mix.</td></tr></tbody></table></div>
+<h3 id="poly">poly</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: poly (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Play up to six notes at once.</td></tr><tr><td>OCT− · OCT+</td><td>Move the keys an octave.</td></tr><tr><td>ALGORITHM</td><td>Switches the sound between saws and FM.</td></tr><tr><td>K1 · K2</td><td>Set the filter's cutoff and resonance. With FM, they set its brightness and ratio.</td></tr><tr><td>K3 · K4</td><td>Set the delay's time and feedback.</td></tr></tbody></table></div>
+<h3 id="rack">rack</h3>
+<p>Use rack to build an instrument on the FM-1 from any currents, built in or on the disk. The keys (or a MIDI keyboard, over USB or the MIDI jack) go through MIDI effects into a voice, and then through two effects. The MIDI effects are the RS7000's Play FX, as e16-launcher has them.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: rack (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>ARP</td><td>Opens the MIDI effects. Press SELECT to turn their pages (chord, arp, echo, feel, loop), and press ARP again to turn the page's effect on or off.</td></tr><tr><td>EDIT · FX · GLO</td><td>Open the voice, the first effect and the second effect. Use ALGORITHM to pick the current (an effect can be none), and press SELECT to turn its pages of knobs.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set the page's knobs.</td></tr><tr><td>Hold SEQ</td><td>Loops what you just played, as set by loop and stretch on the loop page.</td></tr><tr><td>PRESET</td><td>Sets the tempo. When MIDI clock comes in, the MIDI effects follow it.</td></tr><tr><td>OCT− · OCT+</td><td>Move the keys an octave.</td></tr><tr><td>SAVE</td><td>Keeps the rack: its currents, their knobs and the MIDI effects.</td></tr></tbody></table></div>
+<p>The voices include seventeen macro-oscillator engines (<code>macro-va</code>, <code>macro-modal</code>, <code>macro-kick</code> and the rest), from Emilie Gillet's open-source Plaits code. On each engine, K1–K3 set its harmonics, timbre and morph. Each release has three more (<code>macro-wave</code>, <code>macro-sixop</code>, <code>macro-speech</code>). To use them, copy them into <code>currents</code> on the disk in disk mode.</p>
+<p>Each release also has four droplets that play Pd patches from the community (<code>robot</code>, <code>chip</code>, <code>fold</code>, <code>mono</code>), and the currents they use. For what each one does, see <a href="https://github.com/charlesvestal/fm1-ripple/blob/main/examples/pd/README.md">Droplets on Pd patches</a>.</p>
+<p>The top of the screen shows how busy the sound is and how much room is left for currents. If a current doesn't fit, the bottom of the screen says so, and its slot stays empty.</p>
+<h3 id="rain">rain</h3>
+<div class="figs"><figure class="shot"><img src="img/rain.png" alt="rain: ripples spreading where notes fell" loading="lazy"><figcaption>rain</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: rain (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>PLAY</td><td>Stops and starts the rain.</td></tr><tr><td>Keys</td><td>Play along.</td></tr><tr><td>K1 · K2 · K3 · K4</td><td>Set how hard it rains, how bright the drops are, the reverb's size, and how long the strings ring.</td></tr></tbody></table></div>
+<h3 id="sophie">sophie</h3>
+<p>sophie plays Sophie's sixteen pads of metallic FM percussion (by Matt Estela) through the reverb, the same way SPH-16 does. Kit 1 is Sophie's own.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: sophie (Control, What it does)"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>The lowest sixteen play the pads. The harder you play, the louder they sound. The knobs change the pad you played last.</td></tr><tr><td>PLAY</td><td>Starts and stops the pattern.</td></tr><tr><td>REC</td><td>While REC is lit, what you play goes into the pattern.</td></tr><tr><td>SEQ</td><td>Turns the white keys into the steps of the pad you played last.</td></tr><tr><td>SELECT</td><td>Picks the pad.</td></tr><tr><td>ALGORITHM</td><td>Picks the pad's model: fuse, stack, split, shard, pipe or boom.</td></tr><tr><td>EDIT</td><td>Use K1–K4 for the pad's sound: tune, decay, color and metal.</td></tr><tr><td>ENV</td><td>Use K1–K4 for its shape: feedback, sweep, cutoff and resonance.</td></tr><tr><td>LFO</td><td>Use K1–K4 for its ring: time, amount, mix and tone.</td></tr><tr><td>FX</td><td>Use K1–K4 for its grit: drive, crush, level and pan.</td></tr><tr><td>GLO</td><td>Use K1–K4 for the reverb's size, decay, damping and mix.</td></tr><tr><td>PRESET</td><td>Sets the tempo.</td></tr></tbody></table></div>
+<hr>
+<h2 id="s4"><span class="num">4</span>Disk mode</h2>
+<div class="figs"><figure class="shot"><img src="img/disk.png" alt="Disk mode: a drive on the screen, &quot;connect the FM-1 to a computer&quot;" loading="lazy"><figcaption>Disk mode</figcaption></figure></div>
+<p>Choose <strong>disk mode</strong> at the end of the list. The FM-1 drops off USB for a moment and comes back as a drive called RIPPLE, with four folders:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Disk mode (Folder, What goes in it)"><table><thead><tr><th>Folder</th><th>What goes in it</th></tr></thead><tbody><tr><td><code>droplets</code></td><td>Droplets, as <code>.lua</code> files. Each one shows up in the list.</td></tr><tr><td><code>currents</code></td><td>Currents, as <code>.cur</code> files made with Ripple's SDK.</td></tr><tr><td><code>data</code></td><td>What droplets save, in one file per droplet, named after it. Delete a file to give its droplet its defaults back.</td></tr><tr><td><code>lib</code></td><td>Lua modules that your droplets share.</td></tr></tbody></table></div>
+<p>Copy files on or off, then eject the drive on your computer. Ripple comes back to the list with what you added. You can also press HOME to leave without ejecting. If you've changed anything, eject first so the computer finishes writing.</p>
+<p>While the FM-1 is a drive, it has no USB MIDI or USB audio. The disk holds 276 KB.</p>
+<hr>
+<h2 id="s5"><span class="num">5</span>Saving</h2>
+<p>In every built-in droplet except poly, press SAVE to keep its settings. beat, euclid, loop and sophie keep their patterns too, and rack keeps the whole rack. They come back the next time you start the droplet. The sound stops for a moment while the FM-1 writes.</p>
+<hr>
+<h2 id="s6"><span class="num">6</span>When a droplet stops</h2>
+<div class="figs"><figure class="shot"><img src="img/error.png" alt="The droplet stopped: the error, the line it came from, what it printed last" loading="lazy"><figcaption>A droplet with a mistake</figcaption></figure></div>
+<p>If a droplet has a mistake, it stops, and the screen shows what went wrong, the line it happened on, and the last lines the droplet printed. Press HOME to go back to the list. Then fix the file in disk mode and try again.</p>
+<hr>
+<h2 id="s7"><span class="num">7</span>Writing your own</h2>
+<p>A droplet is a Lua file. Its functions answer the keys, knobs and buttons, draw the screen and play notes on currents. For the whole API, see <a href="https://github.com/charlesvestal/fm1-ripple/blob/main/docs/DROPLETS.md">Writing droplets</a>.</p>
+<p>A current is a sound. You write it in Faust, Pd or C and build it into a <code>.cur</code> file on your computer. For the SDK, see <a href="https://github.com/charlesvestal/fm1-ripple/blob/main/sdk/README.md">Writing currents</a>.</p>
+<p>To change a built-in droplet, copy it from <code>builtin/droplets</code> in Ripple's source onto the disk, and edit it there.</p>
+<hr>
+<h2 id="s8"><span class="num">8</span>Limits</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: Limits (What, How much)"><table><thead><tr><th>What</th><th>How much</th></tr></thead><tbody><tr><td>The disk</td><td>276 KB</td></tr><tr><td>A droplet's memory (Lua)</td><td>112 KB</td></tr><tr><td>A droplet's currents, together</td><td>132 KB, of which the reverb takes 38 KB and the delay 16 KB</td></tr><tr><td>MIDI effects in one droplet</td><td>2</td></tr><tr><td>Currents in one droplet</td><td>8</td></tr><tr><td>What a droplet saves</td><td>8 KB</td></tr><tr><td>Droplets in the list</td><td>47</td></tr></tbody></table></div>
+</main>
+</div>
+</body>
+</html>
