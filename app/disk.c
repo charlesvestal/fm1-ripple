@@ -43,8 +43,8 @@ static const uint8_t *vol_sector(uint32_t lba)
     return lba < BUILTIN_SECTORS ? BUILTIN_IMAGE + lba * 512u : 0;
 }
 
-static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
-static uint32_t rd32(const uint8_t *p) { return (uint32_t)(p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24); }
+static uint16_t dk_rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
+static uint32_t dk_rd32(const uint8_t *p) { return (uint32_t)(p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24); }
 
 static void vol_mount(vol_t *v)
 {
@@ -55,13 +55,13 @@ static void vol_mount(vol_t *v)
     dk.ok = 0;
     if (!b || b[510] != 0x55 || b[511] != 0xAA)
         return;
-    bps = rd16(b + 11);
+    bps = dk_rd16(b + 11);
     dk.spc = b[13];
-    rsv = rd16(b + 14);
+    rsv = dk_rd16(b + 14);
     nfat = b[16];
-    nroot = rd16(b + 17);
-    tot = rd16(b + 19) ? rd16(b + 19) : rd32(b + 32);
-    spf = rd16(b + 22);
+    nroot = dk_rd16(b + 17);
+    tot = dk_rd16(b + 19) ? dk_rd16(b + 19) : dk_rd32(b + 32);
+    spf = dk_rd16(b + 22);
     if (bps != 512u || !dk.spc || !nfat || !spf || tot > dk.sectors)
         return;
     dk.nfat = nfat;
@@ -189,7 +189,7 @@ static int dir_walk(uint32_t cluster, dir_fn fn, void *arg)
                 if (!seq || seq > 4u || e[13] != lfn_sum)
                     continue;
                 for (c = 0; c < 13u; c++) {
-                    uint32_t ch = rd16(e + AT[c]), at = (seq - 1u) * 13u + c;
+                    uint32_t ch = dk_rd16(e + AT[c]), at = (seq - 1u) * 13u + c;
                     if (at < sizeof lfn - 1u && ch != 0xFFFFu)
                         lfn[at] = ch == 0 ? 0 : ch < 128u ? (char)ch : '?';
                 }
@@ -252,9 +252,9 @@ static int find_fn(const char *name, const uint8_t *e, void *arg)
 
 static void entry_file(const uint8_t *e, disk_file_t *f)
 {
-    f->cluster = rd16(e + 26);
+    f->cluster = dk_rd16(e + 26);
     f->dir = (e[11] & 0x10u) != 0;
-    f->size = f->dir ? 0 : rd32(e + 28);
+    f->size = f->dir ? 0 : dk_rd32(e + 28);
 }
 
 static int vol_open(vol_t *v, const char *path, disk_file_t *f)
@@ -431,7 +431,7 @@ static int disk_write_file(const char *dir, const char *name83, const void *data
     if (!slot_lba)
         return -2;
     if (found) {                            /* its old clusters free again */
-        c = rd16(disk_sector(slot_lba) + slot_at + 26);
+        c = dk_rd16(disk_sector(slot_lba) + slot_at + 26);
         while (cl_ok(c)) {
             uint32_t nx = fat_next(c);
             fat_set(c, 0);
